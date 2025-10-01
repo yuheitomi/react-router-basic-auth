@@ -1,24 +1,72 @@
-# Welcome to React Router!
+# React Router Basic Authentication Example
 
-A modern, production-ready template for building full-stack React applications using React Router.
-
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+A complete example demonstrating how to implement Basic Authentication in a React Router v7 application with server-side rendering and Vercel deployment.
 
 ## Features
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
+- 🔐 **Basic Authentication** - HTTP Basic Auth implementation
+- 🚀 **Server-side rendering** - SSR with React Router v7
+- ⚡️ **Hot Module Replacement** - Development HMR
+- 📦 **Asset optimization** - Bundling and optimization
+- 🔒 **TypeScript** - Full type safety
+- 🎨 **TailwindCSS** - Utility-first styling
 - 📖 [React Router docs](https://reactrouter.com/)
+
+## How Basic Authentication Works
+
+This application implements HTTP Basic Authentication using two key components:
+
+### 1. Server Response Headers (`entry.server.tsx`)
+
+```typescript
+// Set WWW-Authenticate header for browser login prompt
+response.headers.set(
+  "WWW-Authenticate",
+  "Basic realm='React Router Basic Auth Demo'",
+);
+```
+
+This file handles the server-side response and sets the `WWW-Authenticate` header, which triggers the browser's native login prompt.
+
+### 2. Request Validation (`routes/layout.tsx`)
+
+```typescript
+const isAuthorized = (request: Request) => {
+  const header = request.headers.get("Authorization");
+  if (!header) return false;
+
+  const base64 = header.replace("Basic ", "");
+  const [username, password] = Buffer.from(base64, "base64")
+    .toString()
+    .split(":");
+
+  return username === "admin" && password === "password";
+};
+
+export async function loader({ request }: Route.LoaderArgs) {
+  if (!isAuthorized(request)) {
+    console.log("Unauthorized");
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+}
+```
+
+The layout loader validates incoming requests by:
+- Extracting the `Authorization` header
+- Decoding the Base64 encoded credentials
+- Validating username/password combination
+- Returning 401 status for unauthorized requests
+
+## Default Credentials
+
+- **Username:** `admin`
+- **Password:** `password`
 
 ## Getting Started
 
 ### Installation
 
-Install the dependencies:
+Install dependencies:
 
 ```bash
 npm install
@@ -26,7 +74,7 @@ npm install
 
 ### Development
 
-Start the development server with HMR:
+Start the development server:
 
 ```bash
 npm run dev
@@ -44,43 +92,82 @@ npm run build
 
 ## Deployment
 
-### Docker Deployment
+### Vercel Deployment
 
-To build and run using Docker:
+This application is configured for Vercel deployment using `@vercel/react-router`:
+
+1. **Automatic Deployment**: Connect your GitHub repository to Vercel
+2. **Build Settings**: The `entry.server.tsx` file handles server-side rendering for Vercel
+3. **Authentication**: Basic Auth works out-of-the-box with Vercel's serverless functions
+
+### Manual Deployment
+
+Deploy the built application to any Node.js hosting platform:
 
 ```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
+npm run start
 ```
 
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
+The built application structure:
 
 ```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
 ├── build/
 │   ├── client/    # Static assets
-│   └── server/    # Server-side code
+│   └── server/    # Server-side code (index.js)
+├── package.json
+└── [lock file]
 ```
 
-## Styling
+## Project Structure
 
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
+```
+app/
+├── entry.server.tsx      # Server entry point (Vercel)
+├── root.tsx             # Root component
+├── routes/
+│   ├── layout.tsx       # Authentication validation
+│   ├── home.tsx         # Public home page
+│   └── admin/
+│       └── page.tsx     # Protected admin page
+└── welcome/             # Welcome component
+```
+
+## Security Notes
+
+- **HTTPS Only**: Always use HTTPS in production to encrypt credentials in transit
+- **Credential Management**: In a real application, store credentials securely (environment variables, database)
+- **Rate Limiting**: Consider implementing rate limiting for authentication attempts
+- **Session Management**: Basic Auth is stateless - consider JWT or sessions for more complex auth flows
+
+## Customization
+
+### Changing Credentials
+
+Update the `isAuthorized` function in `app/routes/layout.tsx`:
+
+```typescript
+return username === "your-username" && password === "your-secure-password";
+```
+
+### Multiple Users
+
+Extend the validation to support multiple users:
+
+```typescript
+const users = {
+  admin: "admin-password",
+  user: "user-password",
+};
+
+return users[username] === password;
+```
+
+### Protected Routes
+
+The current implementation protects all routes under the layout. To create public routes:
+
+1. Move the auth logic to specific route loaders
+2. Create separate layouts for public and protected sections
 
 ---
 
