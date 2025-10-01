@@ -8,8 +8,6 @@ export default async function (
 	routerContext: EntryContext,
 	loadContext?: AppLoadContext,
 ): Promise<Response> {
-	console.log(request.headers);
-
 	const response = await handleRequest(
 		request,
 		responseStatusCode,
@@ -21,7 +19,7 @@ export default async function (
 	// request basic auth
 	response.headers.set(
 		"WWW-Authenticate",
-		"Basic realm='Restricted Area: RR-Vercel Demo'",
+		"Basic realm='React Router Basic Auth Demo'",
 	);
 	return response;
 }
