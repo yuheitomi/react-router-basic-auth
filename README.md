@@ -169,6 +169,14 @@ The current implementation protects all routes under the layout. To create publi
 1. Move the auth logic to specific route loaders
 2. Create separate layouts for public and protected sections
 
+## Thanks to
+
+This implementation was inspired by the excellent article by Coji Mizoguchi:
+
+**"[Remix on Vercel で無料で Basic 認証を全体にかける方法](https://zenn.dev/coji/articles/413cb473d80e4f)"**
+
+The approach of using `entry.server.tsx` for setting the `WWW-Authenticate` header combined with loader-based validation in the layout component provided the foundation for this React Router v7 implementation.
+
 ---
 
 Built with ❤️ using React Router.
